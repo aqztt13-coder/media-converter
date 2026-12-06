@@ -1,0 +1,8 @@
+﻿venv/
+__pycache__/
+*.pyc
+.env
+start.sh
+start.bat
+*.pem
+config.yml

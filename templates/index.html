@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ميديا برو | محوّل ومحمّل الوسائط السريع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #060913;
+        }
+        .glass {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .hero-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.18) 0%, rgba(56, 189, 248, 0.08) 40%, transparent 70%);
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(244, 63, 94, 0.4); }
+            50% { border-color: rgba(244, 63, 94, 0.9); }
+        }
+        .loading-border {
+            animation: pulse-border 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col selection:bg-rose-500/30 selection:text-rose-200">
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-50 glass border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/20 group-hover:scale-105 transition">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-white">ميديا<span class="text-rose-500">برو</span></span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#features" class="hover:text-white transition">المميزات</a>
+                <a href="#how-it-works" class="hover:text-white transition">طريقة الاستخدام</a>
+                <a href="#faq" class="hover:text-white transition">الأسئلة الشائعة</a>
+            </nav>
+
+            <div class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                الخادم متصل
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الرئيسي -->
+    <main class="flex-1 hero-glow">
+        <section class="max-w-4xl mx-auto px-4 pt-12 pb-16 sm:pt-16">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold mb-4">
+                    <span>⚡</span> تحميل سريع بجودة عالية حتى 1080p و 320kbps
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-4">
+                    حمّل وحوّل فيديوهاتك <span class="text-transparent bg-clip-text bg-gradient-to-l from-rose-500 to-amber-400">بضغطة زر</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+                    الصق رابط الفيديو من يوتيوب أو المنصات المدعومة لتحميله فوراً بصيغة MP4 أو استخراج الصوت بصيغة MP3.
+                </p>
+            </div>
+
+            <!-- صندوق الإدخال -->
+            <div id="inputWrapper" class="glass border border-slate-700/80 rounded-2xl p-2.5 sm:p-3 shadow-2xl shadow-black/50 mb-5 transition">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1 flex items-center">
+                        <input
+                            id="urlInput"
+                            type="url"
+                            placeholder="https://www.youtube.com/watch?v=..."
+                            dir="ltr"
+                            class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl pl-20 pr-4 py-3.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 transition text-sm sm:text-base"
+                        />
+                        <div class="absolute left-2 flex items-center gap-1">
+                            <button id="clearBtn" onclick="clearInput()" title="مسح" class="hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                            <button onclick="pasteFromClipboard()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition">
+                                لصق
+                            </button>
+                        </div>
+                    </div>
+
+                    <button
+                        id="fetchBtn"
+                        onclick="fetchInfo()"
+                        class="bg-gradient-to-l from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold px-7 py-3.5 rounded-xl transition shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                        <svg id="fetchIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                        </svg>
+                        <svg id="fetchSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <span id="fetchBtnText">تحليل الرابط</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شارات المنصات -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-6 text-xs text-slate-400">
+                <span>يدعم:</span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">YouTube</span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">TikTok</span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">Instagram</span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">X / Twitter</span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">SoundCloud</span>
+            </div>
+
+            <!-- شريط الحالة -->
+            <div id="statusBox" class="hidden mb-6 p-4 rounded-xl text-sm font-medium flex items-center justify-center gap-3 transition-all"></div>
+
+            <!-- شريط التقدم المباشر -->
+            <div id="progressBox" class="hidden mb-6 glass border border-slate-700/80 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between text-sm mb-2">
+                    <span id="progressMessage" class="font-bold text-white">جاري التحميل...</span>
+                    <span id="progressPercent" class="font-extrabold text-rose-400" dir="ltr">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+                    <div id="progressBar" class="h-full bg-gradient-to-l from-rose-500 to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-400" dir="ltr">
+                    <span id="progressBytes">0 B / ...</span>
+                    <span id="progressSpeed" class="text-emerald-400 font-semibold">...</span>
+                </div>
+            </div>
+
+            <!-- بطاقة المعاينة وخيارات التحميل -->
+            <div id="resultCard" class="hidden glass border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex flex-col md:flex-row gap-5 items-center md:items-start pb-6 border-b border-slate-800">
+                    <div class="relative w-full md:w-56 aspect-video rounded-xl overflow-hidden border border-slate-700 shrink-0 bg-slate-900">
+                        <img id="thumbImg" src="" alt="صورة الفيديو" class="w-full h-full object-cover">
+                        <span id="durationBadge" class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/80 text-white text-xs font-bold backdrop-blur-sm"></span>
+                    </div>
+
+                    <div class="flex-1 text-center md:text-right w-full">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800/90 text-slate-300 text-xs mb-2">
+                            <span id="videoUploader"></span>
+                        </div>
+                        <h2 id="videoTitle" class="font-bold text-lg sm:text-xl text-white leading-snug mb-3"></h2>
+                        <p class="text-xs text-slate-400">اختر الصيغة والجودة المطلوبة؛ يظهر الحجم التقديري بجانب كل خيار.</p>
+                    </div>
+                </div>
+
+                <!-- تبويبات الصيغة -->
+                <div class="grid grid-cols-2 gap-2 my-5 bg-slate-950/80 p-1.5 rounded-xl border border-slate-800">
+                    <button id="tabMp4" onclick="switchTab('mp4')" class="py-2.5 rounded-lg font-bold text-sm bg-rose-600 text-white shadow transition">فيديو (MP4)</button>
+                    <button id="tabMp3" onclick="switchTab('mp3')" class="py-2.5 rounded-lg font-bold text-sm text-slate-400 hover:text-white transition">صوت فقط (MP3)</button>
+                </div>
+
+                <!-- خيارات الفيديو -->
+                <div id="mp4Options" class="space-y-2.5">
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-400 text-xs font-extrabold">FULL HD</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">1080p MP4</p>
+                                <p class="text-xs text-slate-400">الحجم: <span id="size-mp4-1080" class="text-slate-200 font-semibold" dir="ltr">...</span></p>
+                            </div>
+                        </div>
+                        <button onclick="startConvert('mp4', '1080', this)" class="convert-btn bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer disabled:opacity-50">تحميل</button>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-400 text-xs font-extrabold">HD</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">720p MP4</p>
+                                <p class="text-xs text-slate-400">الحجم: <span id="size-mp4-720" class="text-slate-200 font-semibold" dir="ltr">...</span></p>
+                            </div>
+                        </div>
+                        <button onclick="startConvert('mp4', '720', this)" class="convert-btn bg-slate-800 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer disabled:opacity-50">تحميل</button>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-md bg-slate-700/60 text-slate-300 text-xs font-extrabold">SD</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">360p MP4</p>
+                                <p class="text-xs text-slate-400">الحجم: <span id="size-mp4-360" class="text-slate-200 font-semibold" dir="ltr">...</span></p>
+                            </div>
+                        </div>
+                        <button onclick="startConvert('mp4', '360', this)" class="convert-btn bg-slate-800 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer disabled:opacity-50">تحميل</button>
+                    </div>
+                </div>
+
+                <!-- خيارات الصوت -->
+                <div id="mp3Options" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-400 text-xs font-extrabold">STUDIO</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">320 kbps MP3</p>
+                                <p class="text-xs text-slate-400">الحجم: <span id="size-mp3-320" class="text-slate-200 font-semibold" dir="ltr">...</span></p>
+                            </div>
+                        </div>
+                        <button onclick="startConvert('mp3', '320', this)" class="convert-btn bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer disabled:opacity-50">تحميل</button>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-400 text-xs font-extrabold">HIGH</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">192 kbps MP3</p>
+                                <p class="text-xs text-slate-400">الحجم: <span id="size-mp3-192" class="text-slate-200 font-semibold" dir="ltr">...</span></p>
+                            </div>
+                        </div>
+                        <button onclick="startConvert('mp3', '192', this)" class="convert-btn bg-slate-800 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer disabled:opacity-50">تحميل</button>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-md bg-slate-700/60 text-slate-300 text-xs font-extrabold">LIGHT</span>
+                            <div>
+                                <p class="font-bold text-sm text-white">128 kbps MP3</p>
+                                <p class="text-xs text-slate-400">الحجم: <span id="size-mp3-128" class="text-slate-200 font-semibold" dir="ltr">...</span></p>
+                            </div>
+                        </div>
+                        <button onclick="startConvert('mp3', '128', this)" class="convert-btn bg-slate-800 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer disabled:opacity-50">تحميل</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- سجل التحميلات الأخيرة -->
+            <div id="historySection" class="hidden mt-8">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-300">آخر التحميلات</h3>
+                    <button onclick="clearHistory()" class="text-xs text-slate-500 hover:text-rose-400 transition">مسح السجل</button>
+                </div>
+                <div id="historyList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- قسم المميزات -->
+        <section id="features" class="max-w-6xl mx-auto px-4 py-14 border-t border-slate-800/70">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center mb-4 text-xl">⚡</div>
+                    <h3 class="font-bold text-base text-white mb-2">معالجة سريعة ومباشرة</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">يتم استخراج ودمج الصوت والفيديو عبر محرك FFmpeg بأعلى سرعة ممكنة.</p>
+                </div>
+                <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center mb-4 text-xl">🔒</div>
+                    <h3 class="font-bold text-base text-white mb-2">خصوصية وحذف تلقائي</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">لا يتم الاحتفاظ بأي ملفات على الخادم؛ يُحذف كل ملف فور اكتمال تنزيله.</p>
+                </div>
+                <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-4 text-xl">📱</div>
+                    <h3 class="font-bold text-base text-white mb-2">متوافق مع جميع الأجهزة</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">يعمل بسلاسة على الحاسوب، الآيفون، والأندرويد مباشرة من المتصفح.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- طريقة الاستخدام -->
+        <section id="how-it-works" class="max-w-5xl mx-auto px-4 py-12 border-t border-slate-800/70">
+            <h2 class="text-2xl font-extrabold text-center text-white mb-8">كيف تحمّل في 3 خطوات؟</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div class="p-4">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-slate-800 border border-slate-700 text-rose-400 font-extrabold flex items-center justify-center mb-3">1</div>
+                    <h4 class="font-bold text-white mb-1">انسخ الرابط</h4>
+                    <p class="text-xs text-slate-400">انسخ رابط الفيديو من يوتيوب أو أي منصة مدعومة.</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-slate-800 border border-slate-700 text-rose-400 font-extrabold flex items-center justify-center mb-3">2</div>
+                    <h4 class="font-bold text-white mb-1">الصق وحلّل</h4>
+                    <p class="text-xs text-slate-400">اضغط زر "لصق" ثم "تحليل الرابط" لعرض التفاصيل والأحجام.</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-slate-800 border border-slate-700 text-rose-400 font-extrabold flex items-center justify-center mb-3">3</div>
+                    <h4 class="font-bold text-white mb-1">اختر الجودة وحمّل</h4>
+                    <p class="text-xs text-slate-400">تابع شريط التقدم المباشر حتى يبدأ التنزيل تلقائياً.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- الأسئلة الشائعة -->
+        <section id="faq" class="max-w-3xl mx-auto px-4 py-12 border-t border-slate-800/70">
+            <h2 class="text-2xl font-extrabold text-center text-white mb-6">الأسئلة الشائعة</h2>
+            <div class="space-y-3">
+                <details class="group bg-slate-900/60 border border-slate-800 rounded-xl p-4 cursor-pointer">
+                    <summary class="font-bold text-sm text-white list-none flex justify-between items-center">
+                        هل الموقع مجاني بالكامل؟
+                        <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+                    </summary>
+                    <p class="text-xs text-slate-400 mt-3 leading-relaxed">نعم، يمكنك تحويل وتحميل الفيديوهات والصوتيات مجاناً بدون تسجيل حساب.</p>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+        <p>ميديا برو © 2026 — للاستخدام الشخصي والتعليمي</p>
+    </footer>
+
+    <script>
+        let currentUrl = "";
+        let currentTitle = "";
+        let pollTimer = null;
+
+        const urlInput = document.getElementById("urlInput");
+        const clearBtn = document.getElementById("clearBtn");
+
+        urlInput.addEventListener("input", () => {
+            clearBtn.classList.toggle("hidden", !urlInput.value.trim());
+        });
+
+        urlInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") fetchInfo();
+        });
+
+        function clearInput() {
+            urlInput.value = "";
+            clearBtn.classList.add("hidden");
+            urlInput.focus();
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    urlInput.value = text.trim();
+                    clearBtn.classList.remove("hidden");
+                    fetchInfo();
+                }
+            } catch {
+                showStatus("يرجى لصق الرابط يدوياً داخل الحقل (Ctrl+V)", "error");
+            }
+        }
+
+        function showStatus(msg, type = "info") {
+            const box = document.getElementById("statusBox");
+            const styles = {
+                info: "bg-sky-500/15 text-sky-300 border border-sky-500/30",
+                success: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
+                error: "bg-red-500/15 text-red-300 border border-red-500/30"
+            };
+            box.textContent = msg;
+            box.className = `mb-6 p-4 rounded-xl text-sm font-medium flex items-center justify-center gap-3 ${styles[type]}`;
+            box.classList.remove("hidden");
+        }
+
+        function hideStatus() {
+            document.getElementById("statusBox").classList.add("hidden");
+        }
+
+        function setFetchingState(isLoading) {
+            const btn = document.getElementById("fetchBtn");
+            document.getElementById("fetchIcon").classList.toggle("hidden", isLoading);
+            document.getElementById("fetchSpinner").classList.toggle("hidden", !isLoading);
+            document.getElementById("fetchBtnText").textContent = isLoading ? "جاري التحليل..." : "تحليل الرابط";
+            document.getElementById("inputWrapper").classList.toggle("loading-border", isLoading);
+            btn.disabled = isLoading;
+        }
+
+        function switchTab(type) {
+            const mp4Btn = document.getElementById("tabMp4");
+            const mp3Btn = document.getElementById("tabMp3");
+            const mp4Opts = document.getElementById("mp4Options");
+            const mp3Opts = document.getElementById("mp3Options");
+            const activeCls = "py-2.5 rounded-lg font-bold text-sm bg-rose-600 text-white shadow transition";
+            const idleCls = "py-2.5 rounded-lg font-bold text-sm text-slate-400 hover:text-white transition";
+
+            if (type === "mp4") {
+                mp4Btn.className = activeCls;
+                mp3Btn.className = idleCls;
+                mp4Opts.classList.remove("hidden");
+                mp3Opts.classList.add("hidden");
+            } else {
+                mp3Btn.className = activeCls;
+                mp4Btn.className = idleCls;
+                mp3Opts.classList.remove("hidden");
+                mp4Opts.classList.add("hidden");
+            }
+        }
+
+        async function fetchInfo() {
+            const url = urlInput.value.trim();
+            if (!url) return showStatus("يرجى لصق رابط الفيديو أولاً", "error");
+
+            currentUrl = url;
+            document.getElementById("resultCard").classList.add("hidden");
+            document.getElementById("progressBox").classList.add("hidden");
+            setFetchingState(true);
+            showStatus("جاري جلب تفاصيل الفيديو وحساب الأحجام...", "info");
+
+            try {
+                const res = await fetch("/api/info", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "تعذر قراءة الرابط");
+
+                currentTitle = data.title;
+                document.getElementById("thumbImg").src = data.thumbnail;
+                document.getElementById("durationBadge").textContent = data.duration;
+                document.getElementById("videoTitle").textContent = data.title;
+                document.getElementById("videoUploader").textContent = data.uploader || "غير معروف";
+
+                // تعبئة الأحجام الحقيقية
+                if (data.sizes) {
+                    ["1080", "720", "360"].forEach(q => {
+                        document.getElementById(`size-mp4-${q}`).textContent = data.sizes.mp4[q] || "غير محدد";
+                    });
+                    ["320", "192", "128"].forEach(br => {
+                        document.getElementById(`size-mp3-${br}`).textContent = data.sizes.mp3[br] || "غير محدد";
+                    });
+                }
+
+                document.getElementById("resultCard").classList.remove("hidden");
+                hideStatus();
+            } catch (err) {
+                showStatus(err.message, "error");
+            } finally {
+                setFetchingState(false);
+            }
+        }
+
+        async function startConvert(formatType, quality, btnEl) {
+            if (pollTimer) clearInterval(pollTimer);
+            const allBtns = document.querySelectorAll(".convert-btn");
+            allBtns.forEach(b => b.disabled = true);
+            const originalText = btnEl.textContent;
+            btnEl.textContent = "جاري العمل...";
+
+            hideStatus();
+            const progressBox = document.getElementById("progressBox");
+            progressBox.classList.remove("hidden");
+            updateProgressUI(0, "جاري بدء المهمة...", "0 B / ...", "...");
+
+            try {
+                const res = await fetch("/api/convert", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: currentUrl, format_type: formatType, quality })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "فشل بدء التحويل");
+
+                const jobId = data.job_id;
+                pollTimer = setInterval(async () => {
+                    try {
+                        const pRes = await fetch(`/api/progress/${jobId}`);
+                        const pData = await pRes.json();
+
+                        updateProgressUI(
+                            pData.percent || 0,
+                            pData.message || "جاري المعالجة...",
+                            `${pData.downloaded || "0 B"} / ${pData.total || "..."}`,
+                            pData.speed || "..."
+                        );
+
+                        if (pData.status === "done") {
+                            clearInterval(pollTimer);
+                            allBtns.forEach(b => b.disabled = false);
+                            btnEl.textContent = originalText;
+
+                            showStatus(`اكتمل التحويل! الحجم الفعلي للملف: ${pData.actual_size}`, "success");
+                            saveToHistory(currentTitle, formatType.toUpperCase(), `${quality} • ${pData.actual_size}`);
+
+                            const link = document.createElement("a");
+                            link.href = pData.download_url;
+                            link.download = pData.filename;
+                            document.body.appendChild(link);
+                            link.click();
+                            link.remove();
+                        } else if (pData.status === "error") {
+                            clearInterval(pollTimer);
+                            allBtns.forEach(b => b.disabled = false);
+                            btnEl.textContent = originalText;
+                            progressBox.classList.add("hidden");
+                            showStatus(pData.message, "error");
+                        }
+                    } catch {
+                        clearInterval(pollTimer);
+                        allBtns.forEach(b => b.disabled = false);
+                        btnEl.textContent = originalText;
+                        showStatus("انقطع الاتصال بالخادم أثناء المتابعة", "error");
+                    }
+                }, 400);
+            } catch (err) {
+                allBtns.forEach(b => b.disabled = false);
+                btnEl.textContent = originalText;
+                progressBox.classList.add("hidden");
+                showStatus(err.message, "error");
+            }
+        }
+
+        function updateProgressUI(percent, message, bytesText, speedText) {
+            document.getElementById("progressBar").style.width = `${percent}%`;
+            document.getElementById("progressPercent").textContent = `${percent}%`;
+            document.getElementById("progressMessage").textContent = message;
+            document.getElementById("progressBytes").textContent = bytesText;
+            document.getElementById("progressSpeed").textContent = speedText;
+        }
+
+        function saveToHistory(title, format, quality) {
+            const history = JSON.parse(localStorage.getItem("media_history") || "[]");
+            history.unshift({ title, format, quality, time: new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" }) });
+            localStorage.setItem("media_history", JSON.stringify(history.slice(0, 4)));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem("media_history") || "[]");
+            const section = document.getElementById("historySection");
+            const list = document.getElementById("historyList");
+            if (!history.length) return section.classList.add("hidden");
+
+            section.classList.remove("hidden");
+            list.innerHTML = history.map(item => `
+                <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-200 truncate">${item.title}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${item.time}</p>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 rounded bg-slate-800 text-rose-400 text-[11px] font-bold" dir="ltr">${item.format} • ${item.quality}</span>
+                </div>
+            `).join("");
+        }
+
+        function clearHistory() {
+            localStorage.removeItem("media_history");
+            renderHistory();
+        }
+
+        renderHistory();
+    </script>
+</body>
+</html>
